@@ -98,22 +98,17 @@ jobs:
             target/*.pom
           retention-days: 1
           if-no-files-found: error
-  # Publish to JFrog Artifactory: SNAPSHOTs from main, releases from main and LTS
-  # branches (release-v*). Public repositories deploy to the public repository
-  # sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous read, releases and
-  # SNAPSHOTs); private repositories deploy to the private polarion-mvn.
+  # Publish each SNAPSHOT built on main to JFrog Artifactory. Public repositories deploy
+  # to the public repository sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous
+  # read), private repositories to the private polarion-mvn. Releases are deployed by the
+  # release-please workflow, once, when it creates the release.
   # Reuses the artifacts built by the build job (no rebuild): deploy:deploy-file for
   # private repositories, gpg:sign-and-deploy-file for public ones. The template
   # repository itself never deploys its placeholder artifact.
   deploy-jfrog-io:
     needs: build
-    if: ${{ github.event.repository.is_template != true && (github.ref == 'refs/heads/main' || (needs.build.outputs.is_release == 'true' && startsWith(github.ref, 'refs/heads/release-v'))) }}
+    if: ${{ github.event.repository.is_template != true && github.ref == 'refs/heads/main' && needs.build.outputs.is_release != 'true' }}
     runs-on: ubuntu-latest
-    # One deployment per version at a time, so the published check of a later run sees the
-    # finished result of an earlier one; a running deployment is never cancelled
-    concurrency:
-      group: deploy-jfrog-io-${{ github.repository }}-${{ needs.build.outputs.project_version }}
-      cancel-in-progress: false
     permissions:
       contents: read
     env:
@@ -146,53 +141,6 @@ jobs:
       - name: 📦 Deploy to JFrog Artifactory
         # Main JAR, sources JAR, javadoc JAR and POM (plus .asc signatures for public repositories)
         run: |
-          # A public release is immutable: skip when it is already published, which happens
-          # on every push to main until the version is bumped back to a SNAPSHOT. A release
-          # counts as published only when all eight files exist; a partial upload fails the
-          # job instead of being skipped on every later run. A version already released on
-          # Maven Central (before the move to JFrog) is never published again under the same
-          # coordinates. Only HTTP 404 means missing; any other answer stops the job, so an
-          # outage cannot trigger a redeployment. The JFrog checks authenticate with the
-          # deploy token: without read permission JFrog answers 404 for an existing file too,
-          # so an anonymous check would redeploy every release if anonymous access were removed.
-          # They use the storage API, which never redirects, so the token stays with JFrog.
-          if [[ "${DEPLOY_URL}" == */polarion-opensource-mvn && "${PROJECT_VERSION}" != *-SNAPSHOT ]]; then
-            # usage: exists <url> [extra curl arguments]; redirects are not followed
-            exists() {
-              local code url="$1"
-              shift
-              code=$(curl -s -o /dev/null -w '%{http_code}' "$@" "${url}") || { echo "::error::Cannot reach ${url}"; exit 1; }
-              case "${code}" in
-                200) return 0 ;;
-                404) return 1 ;;
-                *) echo "::error::HTTP ${code} for ${url}; cannot tell whether the release is published"; exit 1 ;;
-              esac
-            }
-            group_path=$(mvn --batch-mode -q -s "${SETTINGS_XML}" help:evaluate -Dexpression=project.groupId -DforceStdout | tr . /)
-            artifact_id=$(mvn --batch-mode -q -s "${SETTINGS_XML}" help:evaluate -Dexpression=project.artifactId -DforceStdout)
-            base="${artifact_id}-${PROJECT_VERSION}"
-            storage_url="${DEPLOY_URL%/*}/api/storage/${DEPLOY_URL##*/}"
-            if exists "https://repo1.maven.org/maven2/${group_path}/${artifact_id}/${PROJECT_VERSION}/${base}.pom"; then
-              echo "::notice::${artifact_id} ${PROJECT_VERSION} is already released on Maven Central; skipping the deploy"
-              exit 0
-            fi
-            missing=()
-            for file in "${base}.jar" "${base}.pom" "${base}-sources.jar" "${base}-javadoc.jar"; do
-              for name in "${file}" "${file}.asc"; do
-                if ! exists "${storage_url}/${group_path}/${artifact_id}/${PROJECT_VERSION}/${name}" -H "X-JFrog-Art-Api: ${IO_JFROG_SBB_POLARION_TOKEN}"; then
-                  missing+=("${name}")
-                fi
-              done
-            done
-            if [ "${#missing[@]}" -eq 0 ]; then
-              echo "::notice::${artifact_id} ${PROJECT_VERSION} is already published; skipping the deploy"
-              exit 0
-            fi
-            if [ "${#missing[@]}" -lt 8 ]; then
-              echo "::error::${artifact_id} ${PROJECT_VERSION} is only partly published; missing: ${missing[*]}. Delete this version from the repository and re-run the job."
-              exit 1
-            fi
-          fi
           jar=(target/*-"${PROJECT_VERSION}".jar)
           sources=(target/*-"${PROJECT_VERSION}"-sources.jar)
           javadoc=(target/*-"${PROJECT_VERSION}"-javadoc.jar)
