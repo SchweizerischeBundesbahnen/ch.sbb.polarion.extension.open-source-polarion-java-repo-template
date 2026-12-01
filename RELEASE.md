@@ -53,8 +53,9 @@ The `release-v*` pattern in the workflow automatically recognizes new LTS branch
 
 ### Deployment Matrix
 
-`main` and `release-v*` branches are handled identically. Artifacts are deployed GPG-signed to
-https://sbb.jfrog.io/artifactory/polarion-opensource-mvn.
+`main` and `release-v*` branches are handled identically. Artifacts are deployed GPG-signed:
+public repositories to https://sbb.jfrog.io/artifactory/polarion-opensource-mvn, private
+repositories to https://sbb.jfrog.io/artifactory/polarion-mvn.
 
 | Version Type | JFrog Artifactory | GitHub Release |
 |--------------|-------------------|----------------|
