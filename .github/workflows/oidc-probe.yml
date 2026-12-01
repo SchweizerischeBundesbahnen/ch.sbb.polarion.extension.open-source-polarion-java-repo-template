@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        provider: [github-schweizerische-bundesbahnen, github-test]
+        provider: [github-schweizerische-bundesbahnen]
     steps:
       - name: Log in to JFrog with OIDC
         id: jf
@@ -34,7 +34,8 @@ jobs:
           echo "OIDC user: ${OIDC_USER}"
           jf rt ping
           for repo in polarion-opensource-mvn polarion-mvn; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${OIDC_TOKEN}" \
-              "https://sbb.jfrog.io/artifactory/api/storage/${repo}/ch/sbb/polarion/extensions")
-            echo "storage read ${repo}: HTTP ${code}"
+            url="https://sbb.jfrog.io/artifactory/api/storage/${repo}/ch/sbb/polarion/extensions"
+            bearer=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${OIDC_TOKEN}" "${url}")
+            artapi=$(curl -s -o /dev/null -w '%{http_code}' -H "X-JFrog-Art-Api: ${OIDC_TOKEN}" "${url}")
+            echo "storage read ${repo}: Bearer HTTP ${bearer}, X-JFrog-Art-Api HTTP ${artapi}"
           done
