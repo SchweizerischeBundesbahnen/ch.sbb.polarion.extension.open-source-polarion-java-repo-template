@@ -49,19 +49,19 @@ The `release-v*` pattern in the workflow automatically recognizes new LTS branch
 3. Merge the release PR - this triggers:
    - Tag creation (e.g., `v6.4.3`)
    - GitHub Release with artifacts
-   - Maven Central deployment
+   - Deployment to JFrog Artifactory
 
 ### Deployment Matrix
 
-| Branch | Version Type | Maven Central | GitHub Packages | GitHub Release |
-|--------|--------------|---------------|-----------------|----------------|
-| `main` | SNAPSHOT | - | ✓ | - |
-| `main` | Release | ✓ | - | ✓ |
-| `release-v*` | SNAPSHOT | - | - | - |
-| `release-v*` | Release | ✓ | - | ✓ |
+`main` and `release-v*` branches are handled identically. Public repositories deploy to
+https://sbb.jfrog.io/artifactory/polarion-opensource-mvn (GPG-signed), private repositories to
+https://sbb.jfrog.io/artifactory/polarion-mvn.
+
+| Version Type | JFrog Artifactory | GitHub Release |
+|--------------|-------------------|----------------|
+| SNAPSHOT | ✓ (each push) | - |
+| Release | ✓ (once, when release-please creates the release) | ✓ |
 
 ### Notes
 
-- SNAPSHOT versions from LTS branches are NOT deployed to GitHub Packages
-- Only release versions from LTS branches are deployed to Maven Central
 - Each LTS branch operates independently with its own release PR

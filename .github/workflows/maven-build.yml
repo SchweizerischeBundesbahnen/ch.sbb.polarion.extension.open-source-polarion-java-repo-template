@@ -98,16 +98,17 @@ jobs:
             target/*.pom
           retention-days: 1
           if-no-files-found: error
-  # Publish each SNAPSHOT built on main to JFrog Artifactory. Public repositories deploy
-  # to the public repository sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous
-  # read), private repositories to the private polarion-mvn. Releases are deployed by the
+  # Publish each SNAPSHOT built on main or a release-v* LTS branch to JFrog Artifactory.
+  # Public repositories deploy to the public repository
+  # sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous read), private
+  # repositories to the private polarion-mvn. Releases are deployed by the
   # release-please workflow, once, when it creates the release.
   # Reuses the artifacts built by the build job (no rebuild): deploy:deploy-file for
   # private repositories, gpg:sign-and-deploy-file for public ones. The template
   # repository itself never deploys its placeholder artifact.
   deploy-jfrog-io:
     needs: build
-    if: ${{ github.event.repository.is_template != true && github.ref == 'refs/heads/main' && needs.build.outputs.is_release != 'true' }}
+    if: ${{ github.event.repository.is_template != true && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) && needs.build.outputs.is_release != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -151,8 +152,8 @@ jobs:
             -Dfile="${jar[0]}" \
             -Dsources="${sources[0]}" \
             -Djavadoc="${javadoc[0]}"
-  # Attach the built JAR to the GitHub Release page. Releases and SNAPSHOTs are
-  # published to JFrog Artifactory (see deploy-jfrog-io).
+  # Attach the built JAR to the GitHub Release page. SNAPSHOTs are published to JFrog
+  # Artifactory by deploy-jfrog-io, releases by the release-please workflow.
   upload-release-assets:
     needs: build
     if: ${{ needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}

@@ -69,7 +69,7 @@ The project uses GitHub Actions with the following key workflows:
 - **pr.yml**: Pull request specific validations
 - **release-please.yml**: Automated release management
 - **actionlint.yml**: GitHub Actions workflow linting
-- **Dual deployment**: Maven Central (releases) and GitHub Packages
+- **Deployment**: JFrog Artifactory (SNAPSHOTs and releases from `main` and `release-v*`)
 - **Quality gates**: SonarCloud integration for code quality
 
 ## Code Standards
