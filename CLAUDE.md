@@ -9,7 +9,7 @@ This is a Polarion ALM extension template repository for SBB (Swiss Federal Rail
 ## Architecture
 
 ### Core Components
-- **Maven-based Java project** using parent POM `ch.sbb.polarion.extension.generic:10.1.0`
+- **Maven-based Java project** using parent POM `ch.sbb.polarion.extension.generic:16.4.0`
 - **REST API structure** with OpenAPI/Swagger documentation generation
 - **Polarion Extension Framework** - extends Polarion ALM functionality
 - **Multi-profile deployment** supporting local Polarion installation and publishing
@@ -53,7 +53,7 @@ OpenAPI spec is automatically generated during build to `docs/openapi.json`
 ## Development Setup
 
 ### Prerequisites
-- Java JDK 17
+- Java JDK 21
 - Maven 3.9+
 - Active Polarion license
 - `POLARION_HOME` environment variable for local installation
