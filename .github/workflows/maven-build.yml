@@ -16,11 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     outputs:
       project_version: ${{ steps.project_metadata.outputs.version }}
       is_release: ${{ steps.project_metadata.outputs.is_release }}
     env:
-      IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       GITHUB_TOKEN: ${{ github.token }}  # Providing this prevents reaching the GitHub request limits
     steps:
@@ -29,12 +29,29 @@ jobs:
         with:
           fetch-depth: 0  # Sonar needs full history
           persist-credentials: false
+      - name: 🔑 Log in to JFrog with GitHub OIDC
+        id: jf
+        uses: jfrog/setup-jfrog-cli@4c2f06da03095113100534a16d58d8a252680949  # v5.3.5
+        env:
+          JF_URL: https://sbb.jfrog.io
+        with:
+          oidc-provider-name: github-schweizerische-bundesbahnen
+          disable-auto-build-publish: true
+          disable-job-summary: true
+      - name: 🔑 Hand the JFrog user and token to Maven
+        env:
+          OIDC_USER: ${{ steps.jf.outputs.oidc-user }}
+          OIDC_TOKEN: ${{ steps.jf.outputs.oidc-token }}
+        run: |
+          {
+            echo "IO_JFROG_SBB_POLARION_USER=${OIDC_USER}"
+            echo "IO_JFROG_SBB_POLARION_TOKEN=${OIDC_TOKEN}"
+          } >> "$GITHUB_ENV"
       - name: 🧱 Set up JDK and Maven
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
           distribution: ${{ env.JAVA_DISTRIBUTION }}
           java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
       - name: 📝 Extract project metadata
         id: project_metadata
         run: |
@@ -104,12 +121,12 @@ jobs:
   # Reuses the artifacts built by the build job (no rebuild).
   deploy-jfrog-io:
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v') }}
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v') || github.ref == 'refs/heads/test/oidc-basic-auth' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     env:
-      IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
       IS_PUBLIC: ${{ github.event.repository.visibility == 'public' }}
       COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
@@ -125,12 +142,29 @@ jobs:
         with:
           name: maven-artifacts
           path: target/
+      - name: 🔑 Log in to JFrog with GitHub OIDC
+        id: jf
+        uses: jfrog/setup-jfrog-cli@4c2f06da03095113100534a16d58d8a252680949  # v5.3.5
+        env:
+          JF_URL: https://sbb.jfrog.io
+        with:
+          oidc-provider-name: github-schweizerische-bundesbahnen
+          disable-auto-build-publish: true
+          disable-job-summary: true
+      - name: 🔑 Hand the JFrog user and token to Maven
+        env:
+          OIDC_USER: ${{ steps.jf.outputs.oidc-user }}
+          OIDC_TOKEN: ${{ steps.jf.outputs.oidc-token }}
+        run: |
+          {
+            echo "IO_JFROG_SBB_POLARION_USER=${OIDC_USER}"
+            echo "IO_JFROG_SBB_POLARION_TOKEN=${OIDC_TOKEN}"
+          } >> "$GITHUB_ENV"
       - name: 🧱 Set up JDK and Maven
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
           distribution: ${{ env.JAVA_DISTRIBUTION }}
           java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
           gpg-private-key: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PRIVATE_KEY }}
       - name: 📦 Deploy to JFrog Artifactory
         # Main JAR, sources JAR, javadoc JAR and POM, each with its .asc signature
