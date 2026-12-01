@@ -111,7 +111,7 @@ jobs:
     env:
       IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
-      DEPLOY_URL: ${{ github.event.repository.visibility == 'public' && 'https://sbb.jfrog.io/artifactory/polarion-opensource-mvn' || 'https://sbb.jfrog.io/artifactory/polarion-mvn' }}
+      IS_PUBLIC: ${{ github.event.repository.visibility == 'public' }}
       COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
     steps:
       - name: 📄 Checkout the repository
@@ -135,12 +135,17 @@ jobs:
       - name: 📦 Deploy to JFrog Artifactory
         # Main JAR, sources JAR, javadoc JAR and POM, each with its .asc signature
         run: |
+          if [ "${IS_PUBLIC}" = "true" ]; then
+            repository=polarion-opensource-mvn
+          else
+            repository=polarion-mvn
+          fi
           jar=(target/*-"${PROJECT_VERSION}".jar)
           sources=(target/*-"${PROJECT_VERSION}"-sources.jar)
           javadoc=(target/*-"${PROJECT_VERSION}"-javadoc.jar)
           mvn --batch-mode -s "${SETTINGS_XML}" gpg:sign-and-deploy-file \
             -DrepositoryId=jfrog_io \
-            -Durl="${DEPLOY_URL}" \
+            -Durl="https://sbb.jfrog.io/artifactory/${repository}" \
             -DpomFile=pom.xml \
             -Dfile="${jar[0]}" \
             -Dsources="${sources[0]}" \
