@@ -38,6 +38,8 @@ jobs:
           JF_URL: https://sbb.jfrog.io
         with:
           oidc-provider-name: github-schweizerische-bundesbahnen
+          disable-auto-build-publish: true
+          disable-job-summary: true
       - name: 🔑 Hand the JFrog token to Maven
         env:
           OIDC_TOKEN: ${{ steps.jf.outputs.oidc-token }}
@@ -152,6 +154,8 @@ jobs:
           JF_URL: https://sbb.jfrog.io
         with:
           oidc-provider-name: github-schweizerische-bundesbahnen
+          disable-auto-build-publish: true
+          disable-job-summary: true
       - name: 🔑 Hand the JFrog token to Maven
         env:
           OIDC_TOKEN: ${{ steps.jf.outputs.oidc-token }}
@@ -205,7 +209,7 @@ jobs:
             missing=()
             for file in "${base}.jar" "${base}.pom" "${base}-sources.jar" "${base}-javadoc.jar"; do
               for name in "${file}" "${file}.asc"; do
-                if ! exists "${storage_url}/${group_path}/${artifact_id}/${PROJECT_VERSION}/${name}" -H "X-JFrog-Art-Api: ${IO_JFROG_SBB_POLARION_TOKEN}"; then
+                if ! exists "${storage_url}/${group_path}/${artifact_id}/${PROJECT_VERSION}/${name}" -H "Authorization: Bearer ${IO_JFROG_SBB_POLARION_TOKEN}"; then
                   missing+=("${name}")
                 fi
               done

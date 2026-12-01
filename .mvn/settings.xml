@@ -44,8 +44,8 @@
             <configuration>
                 <httpHeaders>
                     <property>
-                        <name>X-JFrog-Art-Api</name>
-                        <value>${env.IO_JFROG_SBB_POLARION_TOKEN}</value>
+                        <name>Authorization</name>
+                        <value>Bearer ${env.IO_JFROG_SBB_POLARION_TOKEN}</value>
                     </property>
                 </httpHeaders>
             </configuration>
