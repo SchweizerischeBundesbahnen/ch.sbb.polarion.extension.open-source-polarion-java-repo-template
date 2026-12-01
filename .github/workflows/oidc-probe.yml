@@ -1,0 +1,40 @@
+---
+# Read-only probe: does a GitHub OIDC login to sbb.jfrog.io work, and what can the token read?
+# No Maven build runs through JFrog CLI here (no jf mvn, no jf mvn-config), so the probe
+# causes no dependency traffic. Runs only on the test/oidc-probe branch.
+name: OIDC probe
+on:
+  push:
+    branches: [test/oidc-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [github-schweizerische-bundesbahnen, github-test]
+    steps:
+      - name: Log in to JFrog with OIDC
+        id: jf
+        uses: jfrog/setup-jfrog-cli@4c2f06da03095113100534a16d58d8a252680949  # v5.3.5
+        env:
+          JF_URL: https://sbb.jfrog.io
+        with:
+          oidc-provider-name: ${{ matrix.provider }}
+      - name: Ping and read with the OIDC token
+        env:
+          OIDC_TOKEN: ${{ steps.jf.outputs.oidc-token }}
+          OIDC_USER: ${{ steps.jf.outputs.oidc-user }}
+        run: |-
+          echo "OIDC user: ${OIDC_USER}"
+          jf rt ping
+          for repo in polarion-opensource-mvn polarion-mvn; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${OIDC_TOKEN}" \
+              "https://sbb.jfrog.io/artifactory/api/storage/${repo}/ch/sbb/polarion/extensions")
+            echo "storage read ${repo}: HTTP ${code}"
+          done
