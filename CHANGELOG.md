@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.27](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/compare/v1.3.26...v1.3.27) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* release 1.3.27 ([3508aa9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/3508aa9b713ebb7a9758a60e47d5e3416e93780b))
+
 ## [1.3.26](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/compare/v1.3.26...v1.3.26) (2026-12-01)
 
 
