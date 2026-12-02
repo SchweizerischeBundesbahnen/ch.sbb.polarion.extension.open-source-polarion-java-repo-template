@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.5.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/compare/v1.4.0...v1.5.0) (2026-12-02)
+
+
+### Features
+
+* publish to JFrog instead of Maven Central ([#169](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/169)) ([9c5882d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/9c5882d57b52be5fc7b25f3063fb4c587d70019e)), closes [#168](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/168)
+
+
+### Bug Fixes
+
+* complete the Polarion 2606 migration ([#167](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/167)) ([dd30ee1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/dd30ee16ac4cb5a52e36b1d3dc2d44e4227dc2e0)), closes [#109](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/109)
+* **deps:** update dependency ch.sbb.polarion.extensions:ch.sbb.polarion.extension.generic to v16.5.0 ([4aac3a9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/4aac3a9f878f64be21804ff538e6bb20c2c6ed90))
+* **issue-forms:** drop the triage label that does not exist ([8a400fe](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/8a400fe66d82f9a3a1bd1dd1879680be18897b5c)), closes [#151](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/151)
+
+
+### Documentation
+
+* sync RELEASE.md from the template ([6953aee](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/6953aeedc5f0b286b86cf497ec30bd1d62343a97))
+
 ## [1.4.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/compare/v1.3.25...v1.4.0) (2026-12-01)
 
 
