@@ -33,7 +33,7 @@ mvn clean package
 
 ### Install to Local Polarion
 ```bash
-mvn clean install -P install-to-local-polarion
+mvn clean install -P local-install-into-polarion
 ```
 *Requires `POLARION_HOME` environment variable pointing to Polarion installation*
 
