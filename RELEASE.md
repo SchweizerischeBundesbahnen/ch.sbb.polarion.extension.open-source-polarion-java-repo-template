@@ -17,7 +17,7 @@ Releases within our project are exclusively overseen by designated code owners, 
 
 ### Branch Protection
 
-The [`release-please-guard`](/.github/workflows/release-please-guard.yml) workflow prevents PRs from merging while a release-please snapshot PR is pending. This ensures the snapshot version bump lands immediately after the release, avoiding misordered commits on the target branch. To enforce this, add `release-please-guard` as a required status check in your branch protection rules for `main` and any `release-v*` branches, and enable "Require branches to be up to date before merging" (or use a merge queue). This ensures PRs that previously passed the guard are rechecked when a release-please PR is opened.
+The [`release-please-guard`](/.github/workflows/release-please-guard.yml) workflow prevents PRs from merging while a release-please snapshot PR is pending. This ensures the snapshot version bump lands immediately after the release, avoiding misordered commits on the target branch. To enforce this, add `release-please-guard` as a required status check in your branch protection rules for `main` and any `release-v*` branches, and enable "Require branches to be up to date before merging". This ensures PRs that previously passed the guard are rechecked when a release-please PR is opened.
 
 For comprehensive information, please consult the [Release Please documentation](https://github.com/googleapis/release-please).
 
@@ -53,15 +53,33 @@ The `release-v*` pattern in the workflow automatically recognizes new LTS branch
 
 ### Deployment Matrix
 
-`main` and `release-v*` branches are handled identically. Artifacts are deployed GPG-signed:
-public repositories to https://sbb.jfrog.io/artifactory/polarion-opensource-mvn, private
-repositories to https://sbb.jfrog.io/artifactory/polarion-mvn.
-
-| Version Type | JFrog Artifactory | GitHub Release |
-|--------------|-------------------|----------------|
-| SNAPSHOT | ✓ | - |
-| Release | ✓ | ✓ |
+| Branch | Version Type | JFrog Artifactory | GitHub Release |
+|--------|--------------|-------------------|----------------|
+| `main` | SNAPSHOT | ✓ | - |
+| `main` | Release | ✓ | ✓ |
+| `release-v*` | SNAPSHOT | ✓ | - |
+| `release-v*` | Release | ✓ | ✓ |
 
 ### Notes
 
+- Public repositories publish releases and SNAPSHOTs to the public JFrog Artifactory repository `https://sbb.jfrog.io/artifactory/polarion-opensource-mvn`, which can be read without authentication. They are GPG-signed (`.asc`) with the same key that was used for Maven Central
+- Private repositories publish releases and SNAPSHOTs, GPG-signed as well, to the private JFrog Artifactory repository `sbb.jfrog.io/artifactory/polarion-mvn`
+- Releases are no longer published to Maven Central; versions published there earlier remain available
 - Each LTS branch operates independently with its own release PR
+
+### Consuming Published Artifacts
+
+Releases and SNAPSHOTs of public repositories are resolved from the public JFrog Artifactory repository. The `pom.xml` of this template lists it in `<repositories>`, so local builds, the IDE and CI resolve the generic parent POM without a `settings.xml` entry. Other projects add the same entry to their `pom.xml`:
+
+```xml
+<repository>
+    <id>polarion-opensource</id>
+    <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
+    <releases>
+        <enabled>true</enabled>
+    </releases>
+    <snapshots>
+        <enabled>true</enabled>
+    </snapshots>
+</repository>
+```
