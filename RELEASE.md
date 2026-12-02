@@ -17,7 +17,7 @@ Releases within our project are exclusively overseen by designated code owners, 
 
 ### Branch Protection
 
-The [`release-please-guard`](/.github/workflows/release-please-guard.yml) workflow prevents PRs from merging while a release-please snapshot PR is pending. This ensures the snapshot version bump lands immediately after the release, avoiding misordered commits on the target branch. To enforce this, add `release-please-guard` as a required status check in your branch protection rules for `main` and any `release-v*` branches, and enable "Require branches to be up to date before merging" (or use a merge queue). This ensures PRs that previously passed the guard are rechecked when a release-please PR is opened.
+The [`release-please-guard`](/.github/workflows/release-please-guard.yml) workflow prevents PRs from merging while a release-please snapshot PR is pending. This ensures the snapshot version bump lands immediately after the release, avoiding misordered commits on the target branch. To enforce this, add `release-please-guard` as a required status check in your branch protection rules for `main` and any `release-v*` branches, and enable "Require branches to be up to date before merging". This ensures PRs that previously passed the guard are rechecked when a release-please PR is opened.
 
 For comprehensive information, please consult the [Release Please documentation](https://github.com/googleapis/release-please).
 
@@ -69,7 +69,7 @@ The `release-v*` pattern in the workflow automatically recognizes new LTS branch
 
 ### Consuming Published Artifacts
 
-Releases and SNAPSHOTs of public repositories are resolved from the public JFrog Artifactory repository. The `pom.xml` of this repository lists it in `<repositories>`, so local builds, the IDE and CI resolve the generic parent POM without a `settings.xml` entry. Other projects add the same entry to their `pom.xml`:
+Releases and SNAPSHOTs of public repositories are resolved from the public JFrog Artifactory repository. The `pom.xml` of this template lists it in `<repositories>`, so local builds, the IDE and CI resolve the generic parent POM without a `settings.xml` entry. Other projects add the same entry to their `pom.xml`:
 
 ```xml
 <repository>
