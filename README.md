@@ -13,6 +13,10 @@
 
 This Polarion extension is just an empty as the template repository. It is used to test the template repository.
 
+> [!IMPORTANT]
+> Only the latest version of Polarion is supported.
+> Right now it is Polarion 2606.
+
 ## Documentation
 
 - [Development Guide](./DEVELOPMENT.md) - Comprehensive guide for setting up development environment and contributing to this project
@@ -33,7 +37,7 @@ To install the extension to Polarion `ch.sbb.polarion.extension.open-source-pola
 should be copied to `<polarion_home>/polarion/extensions/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/eclipse/plugins`
 It can be done manually or automated using maven build:
 ```bash
-mvn clean install -P install-to-local-polarion
+mvn clean install -P local-install-into-polarion
 ```
 For automated installation with maven env variable `POLARION_HOME` should be defined and point to folder where Polarion is installed.
 
