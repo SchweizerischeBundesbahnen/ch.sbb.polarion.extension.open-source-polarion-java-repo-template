@@ -15,7 +15,7 @@ This Polarion extension is just an empty as the template repository. It is used 
 
 > [!IMPORTANT]
 > Only the latest version of Polarion is supported.
-> Right now it is Polarion 2606.
+> Right now it is Polarion 2612.
 
 ## Documentation
 
