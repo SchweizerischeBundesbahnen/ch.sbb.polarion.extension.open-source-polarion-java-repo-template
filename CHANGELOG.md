@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/compare/v1.5.0...v2.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* the extension builds against generic 17 and Polarion 2612 and no longer runs on 2606.
+
+### Features
+
+* build against Polarion 2612 ([#173](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/173)) ([d231647](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/d23164798ebc4d81dd8983b2d6a264ab647ae9c9)), closes [#172](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/issues/172)
+
+
+### Bug Fixes
+
+* **deps:** update dependency ch.sbb.polarion.extensions:ch.sbb.polarion.extension.generic to v17.0.1 ([e619263](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/commit/e6192633a4acc2dba532a013aa6416007a5114ea))
+
 ## [1.5.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.open-source-polarion-java-repo-template/compare/v1.4.0...v1.5.0) (2026-12-02)
 
 
